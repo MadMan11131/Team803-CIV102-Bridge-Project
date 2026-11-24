@@ -1,0 +1,141 @@
+import math
+import matplotlib.pyplot as plt
+
+L = 1200.0
+x = [float(i) for i in range(1201)]
+
+E = 4000.0
+MU = 0.2
+
+SIG_T, SIG_C = 30.0, 6.0
+TAU_M, TAU_G = 4.0, 2.0
+
+AXLES = [52, 228, 392, 568, 732, 908]
+TRAIN_LEN = 960.0
+
+
+def train_loads(case="LC1"):
+
+    if case == "LC1":
+        return [400.0 / 6] * 6
+
+    if case == "LC2":
+        f1, f2, loco = 135.0, 135.0, 182.0
+        return [f1 / 2, f1 / 2,
+                f2 / 2, f2 / 2,
+                loco / 2, loco / 2]
+
+    return [400.0 / 6] * 6
+
+
+def shearmax_for_point_loads(positions, loads):
+
+    """Calculate shear and moment along a simply supported beam."""
+
+    # Keep loads that are on the bridge
+    bridge_positions = []
+    bridge_loads = []
+
+    for i in range(len(positions)):
+        if 0 <= positions[i] <= L:
+            bridge_positions.append(positions[i])
+            bridge_loads.append(loads[i])
+
+    # Calculate left support reaction
+    RA = 0.0
+
+    for i in range(len(bridge_positions)):
+        RA += bridge_loads[i] * (L - bridge_positions[i]) / L
+
+    V = []
+    M = []
+
+    for distance in x:
+
+        shear = RA
+        moment = RA * distance
+
+        for i in range(len(bridge_positions)):
+
+            load_position = bridge_positions[i]
+            load_magnitude = bridge_loads[i]
+
+            if distance > load_position:
+                shear -= load_magnitude
+
+            moment -= load_magnitude * max(distance - load_position, 0)
+
+        V.append(shear)
+        M.append(moment)
+
+    return V, M
+
+
+def envelopes(case="LC1", step=1.0):
+
+    """Slide the train across the bridge and calculate maximum shear and moment."""
+
+    original_loads = train_loads(case)
+
+    Vmax = [0.0] * len(x)
+    Mmax = [0.0] * len(x)
+
+    for direction in (1, -1):
+
+        if direction == 1:
+            loads = original_loads
+            offsets = AXLES
+        else:
+            loads = original_loads[::-1]
+            offsets = AXLES
+
+        train_position = -TRAIN_LEN
+
+        while train_position <= L + step:
+
+            positions = []
+
+            for offset in offsets:
+                positions.append(train_position + offset)
+
+            V, M = shearmax_for_point_loads(positions, loads)
+
+            for i in range(len(x)):
+                Vmax[i] = max(Vmax[i], abs(V[i]))
+                Mmax[i] = max(Mmax[i], M[i])
+
+            train_position += step
+
+    return Vmax, Mmax, sum(original_loads)
+
+
+# ----------------------------------------------------------------------------
+# 2. Geometry
+# ----------------------------------------------------------------------------
+
+def geometry(x):
+
+    """Return a dictionary of cross-section parameters."""
+
+    n = len(x)
+
+    def c(value):
+        return [float(value)] * n
+
+    return dict(
+        H=c(75.0),
+        b_top=c(100.0),
+        t_top=c(1.27),
+        w_in=c(80.0),
+        t_web=c(1.27),
+        t_bot=c(1.27),
+        b_tab=c(5.0),
+        t_tab=c(1.27),
+        a=c(400.0),
+    )
+
+
+def plate_buckling(k, t, b):
+
+    return (k * math.pi ** 2 * E /
+            (12 * (1 - MU ** 2)) * (t / b) ** 2)
