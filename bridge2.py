@@ -23,7 +23,7 @@ def train_loads(case="LC1"):
     return [400.0 / 6.0] * 6
 
 
-def shearmax_for_point_loads(p, P):
+def shearmax_for_point_loads(p, P): #p is position and P is magnitude of point loads
     ra = 0.0
     for p1, p2 in zip(p, P):
         if 0.0 <= p1 <= L:
@@ -96,7 +96,7 @@ def plate_buckling(k, t, b):
 
 
 def fos_val(cap, demand):
-    if abs(demand) <= 1e-12:
+    if abs(demand) <= 1e-5:
         return math.inf
     return cap / demand
 
