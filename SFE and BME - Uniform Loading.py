@@ -1,11 +1,16 @@
 import math
 import matplotlib.pyplot as gra
 
-def reaction_forces(x): #helper function for reactions
-    Distances = [0, 176, 340, 516, 680, 856, 1028]
+def reaction_forces(x): 
+    '''
+    Helper function for reactions.
+    Take location of front axle from left side of bridge (mm).
+    Return (left reaction force (N), right reaction force (N)).
+    '''
+    Distances = [0, 176, 340, 516, 680, 856, 1028] # distance from axle in question to front axle (mm)
     Loads_amount = [1, 2, 3, 4, 5, 6]
-    R_l = 3.675
-    R_r = 3.675 #self-weight of bridge
+    R_l = 3.675 # self-weight of bridge (N)
+    R_r = 3.675 # self-weight of bridge (N)
     load_number = 0
 
     if x > 1028:
@@ -21,36 +26,45 @@ def reaction_forces(x): #helper function for reactions
     if x == 1028:
         load_number = 6
 
-    R_r += (load_number * 66.7 * x - 66.7 * sum(Distances[:load_number]))/1200
+    R_r += (load_number * 66.7 * x - 66.7 * sum(Distances[:load_number])) / 1200
     R_l += load_number * 66.7 - R_r + 3.675
 
     return R_l, R_r
 
-def shear_force(x): #helper function to find list of y values for shear
-    w = 7.35 / 1200
-    Distances = [0, 176, 340, 516, 680, 856]
+def shear_force(x):
+    '''
+    Helper function to find list of y values for shear.
+    Take location of front axle from left side of bridge (mm).
+    Return list of shear forces along bridge at 1 mm intervals (N).
+    '''
+    w = 7.35 / 1200 # uniform load due to self-weight of bridge (N/mm)
+    Distances = [0, 176, 340, 516, 680, 856] # distance from axle in question to front axle (mm)
     Loads_amount = [1, 2, 3, 4, 5, 6]
-    R_l, R_r = reaction_forces (x)
+    R_l, R_r = reaction_forces(x)
     load_index = -1
-    shear_y = []
-    shear_cur_point = 0
+    shear_y = [] # list of shear force at 1 mm intervals (N)
+    shear_cur_point = 0 # shear at current point (N)
 
     for i in range(1201):
-        shear_cur_point = R_l - (w * i)
+        shear_cur_point = R_l - (w * i) # add shear from reaction force and self weight (N)
 
         for j in range(len(Distances)):
             if 0 <= x - Distances[j] <= i:
                 load_index += 1
 
         if load_index != -1:
-            shear_cur_point -= Loads_amount[load_index] * 66.7
+            shear_cur_point -= Loads_amount[load_index] * 66.7 # add shear from axles (N)
 
         shear_y.append(shear_cur_point)
         load_index = -1
 
     return shear_y
 
-def shear_envelope(): #helper function to find the numerical value of min and max shear at each point
+def shear_envelope():
+    '''
+    Helper function to find the numerical value of min and max shear at each point.
+    Return list of min ("most negative") and max ("most positive") shear at 1 mm increments (N)
+    '''
     min_shear = [math.inf] * 1201
     max_shear = [-math.inf] * 1201 #so we can compare each element of our list
     cur_shear = None
@@ -69,6 +83,9 @@ def shear_envelope(): #helper function to find the numerical value of min and ma
     return max_shear, min_shear
 
 def shear_envelope_graph():
+    '''
+    Graph shear envelope.
+    '''
     max_shear, min_shear = shear_envelope()
     x_value = list(range(1201))
 
@@ -81,22 +98,32 @@ def shear_envelope_graph():
     gra.grid(True)
     gra.show()
 
-def bending_moments(x): #helper function to find list of y values for bending moments
-    shear_y = shear_force(x)
-    cur_moment = [0] #moment is zero when x = 0
-    area = 0
-    dx = 1
+def bending_moments(x):
+    '''
+    Helper function to find list of y values for bending moments.
+    Take location of front axle from left side of bridge (mm).
+    Return list of bending moments along bridge at 1 mm intervals (N mm).
+    '''
+    shear_y = shear_force(x) # list of shear force at 1 mm intervals (N)
+    cur_moment = [0] # moment is zero when x = 0
+    area = 0 # area under SFD (N mm)
+    dx = 1 # interval (mm)
 
-    w = 7.35 / 1200
+    w = 7.35 / 1200 # uniform load due to self weight of the bridge (N/mm)
 
     for i in range(1, 1201):
-        area += shear_y[i-1] * dx - w * dx * dx / 2 #left riemann sum with rectangles subtractig triangle from udl
+        area += shear_y[i-1] * dx - (w * dx * dx / 2) # left riemann sum with rectangles subtracting triangle from udl
 
-        cur_moment.append(area)
+        cur_moment.append(area) # add TOTAL area under SFD up to this point
 
     return cur_moment
 
-def bending_moment_envelope(): #helper function to find the numerical value of max bending moment at each point. Don't need to consider min because only sagging occurs.
+def bending_moment_envelope():
+    '''
+    Helper function to find the numerical value of max bending moment at each point (N mm).
+    Don't need to consider min because only sagging occurs.
+    Return list of max bending moments at 1 mm intervals (N mm).
+    '''
     max_bm = [-math.inf] * 1201
     cur_bm = None
 
@@ -110,16 +137,19 @@ def bending_moment_envelope(): #helper function to find the numerical value of m
     return max_bm
 
 def bending_moment_envelope_graph():
+    '''
+    Graph bending moment envelope.
+    '''
     max_bm = bending_moment_envelope()
     x_value = list(range(1201))
     gra.plot(x_value, max_bm, label="Maximum Bending Moment ")
     gra.xlabel("Position along bridge (mm)")
-    gra.ylabel("Bending Moment (Nmm)")
+    gra.ylabel("Bending Moment (N mm)")
     gra.title("Bending Moment Envelope")
     gra.legend()
     gra.grid(True)
     gra.show()
 
 if __name__ == "__main__":
-    shear_envelope_graph()
+    #shear_envelope_graph()
     bending_moment_envelope_graph()
