@@ -1,7 +1,7 @@
 import math
 import matplotlib.pyplot as gra
 
-def reaction_forces(x, axle_loads): 
+def reaction_forces(x, axle_loads):
     '''
     Find left and right reactions.
     Parameters:
@@ -215,5 +215,20 @@ def bending_moment_envelope_graph(axle_loads, load_case=''):
     gra.gca().invert_yaxis() # invert y-axis for sign convention
     gra.show()
 
+def max_shear_and_moment(axle_loads):
+    '''
+    Find the largest shear force and largest bending moment anywhere on the bridge.
+    Parameters:
+        axle_loads: load at each axle (front to back), as a 6-element list (N).
+    Return as a tuple: max shear force (N), max bending moment (N mm).
+    '''
+    max_shear, min_shear = shear_envelope(axle_loads)
+    max_bm = bending_moment_envelope(axle_loads)
 
+    # shear can be positive or negative, so take whichever has the bigger size
+    biggest_shear = max(max(max_shear), -min(min_shear))
+    biggest_moment = max(max_bm)
 
+    return biggest_shear, biggest_moment
+
+print(max_shear_and_moment([91, 91, 67.5, 67.5, 67.5, 67.5]))
