@@ -206,7 +206,7 @@ def bending_moment_envelope_graph(axle_loads, load_case=''):
     '''
     max_bm = bending_moment_envelope(axle_loads)
     x_value = list(range(1201))
-    gra.plot(x_value, max_bm, label="Maximum Bending Moment ")
+    gra.plot(x_value, max_bm, label="Maximum Bending Moment (N mm)")
     gra.xlabel("Position along bridge (mm)")
     gra.ylabel("Bending Moment (N mm)")
     gra.title("Bending Moment Envelope")
