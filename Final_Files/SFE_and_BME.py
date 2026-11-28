@@ -209,7 +209,7 @@ def bending_moment_envelope_graph(axle_loads, load_case=''):
     gra.plot(x_value, max_bm, label="Maximum Bending Moment (N mm)")
     gra.xlabel("Position along bridge (mm)")
     gra.ylabel("Bending Moment (N mm)")
-    gra.title("Bending Moment Envelope")
+    gra.title(load_case + "Bending Moment Envelope")
     gra.legend()
     gra.grid(True)
     gra.gca().invert_yaxis() # invert y-axis for sign convention
@@ -231,4 +231,4 @@ def max_shear_and_moment(axle_loads):
 
     return biggest_shear, biggest_moment
 
-print(max_shear_and_moment([91, 91, 67.5, 67.5, 67.5, 67.5]))
+#print(max_shear_and_moment([91, 91, 67.5, 67.5, 67.5, 67.5]))

@@ -19,19 +19,31 @@ worstCaseMoments = [79200.50597083333]
 #initializing the properties of the bridge
 
 #constant properties
-bridgeLength = 1250
-E = 4000
-v = 0.2
+bridgeLength = 1250 # length of bridge (mm)
+E = 4000 # Young's Modulus (MPa)
+v = 0.2 # Poisson's Ratio (dimensionless)
 
-tensionStrength, compressiveStrength = 30.0, 6.0
-matboardShear = 4.0
-glueShearStrength = 2.0
+tensionStrength, compressiveStrength = 30.0, 6.0 # (MPa)
+matboardShear = 4.0 # (MPa)
+glueShearStrength = 2.0 # (MPa)
 
 def analyseGeometry(sectionHeight, flangeWidth, flangeThickness,
                     webThickness, outsideYou, bottomPlateThickness,
                     glueTabWidth, glueTabThickness, a,
                     worstCaseShears, worstCaseMoments):
-
+    '''    
+    Given the cross-section details, calculate the load at failure according to Load Case 2
+    Parameters:
+        section Height:       total height of cross-section (mm)
+        flangeWidth:          width of top deck (mm)
+        flangeThickness:      thickness of top deck (mm)
+        webThickness:         how much of the flange is outside the middle U part (mm)
+        bottomPlateThickness: bottom plate thickness (mm)
+        glueTabThickness:     glue tab width (mm)
+        a:                    diaphragm spacing (mm)
+        worstCaseShears: _____
+        worstCaseMoments: _____
+    '''
     
     #constant properties
     bridgeLength = 1250
@@ -251,91 +263,91 @@ def analyseGeometry(sectionHeight, flangeWidth, flangeThickness,
     )
 
     
-
+    #print("minimum FOS:", minimumFOS)
     return minimumFOS
 
+if __name__ == '__main__':
+    sectionHeightOptions = [80, 100, 120, 140]
+    topFlangeWidthOptions = [100, 120]
+    flangeThicknessOptions = [1.27, 2.54, 3.81]
+    webThicknessOptions = [1.27, 2.54]
+    bottomPlateThicknessOptions = [1.27]
+    glueTabWidthOptions = range(5, 11)
+    glueTabThicknessOptions = [1.27]
 
-sectionHeightOptions = [80, 100, 120, 140]
-topFlangeWidthOptions = [100, 120]
-flangeThicknessOptions = [1.27, 2.54, 3.81]
-webThicknessOptions = [1.27, 2.54]
-bottomPlateThicknessOptions = [1.27]
-glueTabWidthOptions = range(5, 11)
-glueTabThicknessOptions = [1.27]
+    usableArea = 0.9 #change on how good we think we can do
 
-usableArea = 0.9 #change on how good we think we can do
+    bestFOS = -math.inf
+    bestGeometry = None
 
-bestFOS = -math.inf
-bestGeometry = None
-
-diaphramSpacingOptions = [100, 200, 300, 400, 500, 600]
-for a in diaphramSpacingOptions:
-    for sectionHeight in sectionHeightOptions:
-        for flangeWidth in topFlangeWidthOptions:
-            for flangeThickness in flangeThicknessOptions:
-                for webThickness in webThicknessOptions:
-                    for outsideYou in range((flangeWidth - 74) // 2, (flangeWidth - 60) // 2 + 1):
-                        for bottomPlateThickness in bottomPlateThicknessOptions:
-                            for glueTabWidth in glueTabWidthOptions:
-                                for glueTabThickness in glueTabThicknessOptions:
-    
-                                    bottomWidth = flangeWidth - 2 * outsideYou
-                                    webHeight = sectionHeight - flangeThickness - bottomPlateThickness
-                                    
-                                    # matboard area: width x (thickness / 1.27) x bridge length
-                                    layerWidth = (flangeWidth * flangeThickness
-                                                + bottomWidth * bottomPlateThickness
-                                                + 2 * webHeight * webThickness
-                                                + 2 * glueTabWidth * glueTabThickness) / 1.27
-                                    numDiaphragms = 1200 // a + 1
-                                    matboardArea = (layerWidth * bridgeLength
-                                                    + numDiaphragms * (bottomWidth - 2 * webThickness) * webHeight)
-    
-                                    if matboardArea > usableArea * 813 * 1016:      # does not fit in one sheet (0.9 is an estimate of how much we can use)
-                                        continue
-    
-    
-                                    currentFOS = analyseGeometry(
-                                        sectionHeight,
-                                        flangeWidth,
-                                        flangeThickness,
-                                        webThickness,
-                                        outsideYou,
-                                        bottomPlateThickness,
-                                        glueTabWidth,
-                                        glueTabThickness,
-                                        a,
-                                        worstCaseShears,
-                                        worstCaseMoments
-                                    )
-    
-                                    if currentFOS > bestFOS:
-                                        bestFOS = currentFOS
-    
-                                        bestGeometry = {
-                                            "sectionHeight": sectionHeight,
-                                            "flangeWidth": flangeWidth,
-                                            "flangeThickness": flangeThickness,
-                                            "webThickness": webThickness,
-                                            "outsideYou": outsideYou,
-                                            "bottomPlateThickness": bottomPlateThickness,
-                                            "glueTabWidth": glueTabWidth,
-                                            "glueTabThickness": glueTabThickness,
-                                            "diaphragmSpacing": a,
-                                            "matboardArea": matboardArea
-                                        }
-
-print("Best minimum FOS:", bestFOS)
-print("Best geometry:", bestGeometry)
-print("Usable Area:", str(100*usableArea) + "%")
-
-
-
-
+    diaphramSpacingOptions = [100, 200, 300, 400, 500, 600]
+    for a in diaphramSpacingOptions:
+        for sectionHeight in sectionHeightOptions:
+            for flangeWidth in topFlangeWidthOptions:
+                for flangeThickness in flangeThicknessOptions:
+                    for webThickness in webThicknessOptions:
+                        for outsideYou in range((flangeWidth - 74) // 2, (flangeWidth - 60) // 2 + 1):
+                            for bottomPlateThickness in bottomPlateThicknessOptions:
+                                for glueTabWidth in glueTabWidthOptions:
+                                    for glueTabThickness in glueTabThicknessOptions:
         
-
-
+                                        bottomWidth = flangeWidth - 2 * outsideYou
+                                        webHeight = sectionHeight - flangeThickness - bottomPlateThickness
+                                        
+                                        # matboard area: width x (thickness / 1.27) x bridge length
+                                        layerWidth = (flangeWidth * flangeThickness
+                                                    + bottomWidth * bottomPlateThickness
+                                                    + 2 * webHeight * webThickness
+                                                    + 2 * glueTabWidth * glueTabThickness) / 1.27
+                                        numDiaphragms = 1200 // a + 1
+                                        matboardArea = (layerWidth * bridgeLength
+                                                        + numDiaphragms * (bottomWidth - 2 * webThickness) * webHeight)
         
+                                        if matboardArea > usableArea * 813 * 1016:      # does not fit in one sheet (0.9 is an estimate of how much we can use)
+                                            continue
+        
+        
+                                        currentFOS = analyseGeometry(
+                                            sectionHeight,
+                                            flangeWidth,
+                                            flangeThickness,
+                                            webThickness,
+                                            outsideYou,
+                                            bottomPlateThickness,
+                                            glueTabWidth,
+                                            glueTabThickness,
+                                            a,
+                                            worstCaseShears,
+                                            worstCaseMoments
+                                        )
+        
+                                        if currentFOS > bestFOS:
+                                            bestFOS = currentFOS
+        
+                                            bestGeometry = {
+                                                "sectionHeight": sectionHeight,
+                                                "flangeWidth": flangeWidth,
+                                                "flangeThickness": flangeThickness,
+                                                "webThickness": webThickness,
+                                                "outsideYou": outsideYou,
+                                                "bottomPlateThickness": bottomPlateThickness,
+                                                "glueTabWidth": glueTabWidth,
+                                                "glueTabThickness": glueTabThickness,
+                                                "diaphragmSpacing": a,
+                                                "matboardArea": matboardArea
+                                            }
+
+    print("Best minimum FOS:", bestFOS)
+    print("Best geometry:", bestGeometry)
+    print("Usable Area:", str(100*usableArea) + "%")
+
+
+
+
+            
+
+
+            
 
 
 
