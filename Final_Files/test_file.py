@@ -2,7 +2,7 @@
 separate test file to run any functions
 '''
 
-import SFE_and_BME
+import Final_Files.SFE_and_BME as SFE_and_BME
 
 if __name__ == "__main__":
     loads = [66.7, 66.7, 66.7, 66.7, 66.7, 66.7] # modify as necessary
